@@ -30,7 +30,7 @@ The switches: `LARP_NO_LIVE_QUADS=0|1|<hashes>`, `LARP_VIEW_HEAP=portable|uncapp
 
 No need to install upstream VODKA first: the release is the whole thing.
 
-1. From this fork's [latest release](../../releases/latest), download `vodka-win64.zip` and `SHA256SUMS.txt`, and check the hash with `Get-FileHash -Algorithm SHA256 .\vodka-win64.zip`.
+1. From this fork's [latest release](../../releases/latest), download `vodka-win64.zip`. (Optional: compare `Get-FileHash -Algorithm SHA256 .\vodka-win64.zip` with the line in `SHA256SUMS.txt` to check the download. The launcher's updater uses that file; you don't need it to play.)
 2. Extract the zip to a writable folder outside your game folder.
 3. Run `vodka-launcher.exe`, choose your game folder and install the runtimes it asks for under **Runtimes**, as for upstream VODKA (see the upstream README below).
 4. Play. The first launch compiles every pipeline (10 to 25 minutes); later launches start in about a minute.
