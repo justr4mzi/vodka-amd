@@ -16,7 +16,13 @@ use zip::ZipArchive;
 
 use crate::{config::Config, process};
 
-pub const REPO: &str = "skuza-oss/vodka";
+/// VODKA AMD: updates come from the AMD fork, never from upstream, whose
+/// `vodka.exe` is NVIDIA-only and would undo the AMD fixes.
+pub const REPO: &str = "justr4mzi/vodka-amd";
+
+/// Whether the upstream mirror (git.gtahub.st/skuza/vodka) is asked when
+/// GitHub fails: not for the AMD fork, for the same reason.
+const MIRROR: bool = false;
 
 /// Where releases are published. GitHub is asked first; the mirror on
 /// git.gtahub.st (Forgejo, same release JSON shape) is used when GitHub
@@ -281,6 +287,7 @@ fn append_suffix(path: &Path, suffix: &str) -> PathBuf {
 pub fn check() -> Result<UpdateInfo> {
     match check_source(Source::GitHub) {
         Ok(info) => Ok(info),
+        Err(github) if !MIRROR => Err(anyhow!("Could not check for updates. GitHub: {github:#}")),
         Err(github) => check_source(Source::Mirror).map_err(|mirror| {
             anyhow!("Could not check for updates. GitHub: {github:#}. git.gtahub.st: {mirror:#}")
         }),
@@ -692,7 +699,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path) -> Res
         Ok(temp) => temp,
         // GitHub answered the check but the download failed: take the same
         // version from the mirror, verified against the mirror's checksums.
-        Err(github) if info.source == Source::GitHub.name() => {
+        Err(github) if MIRROR && info.source == Source::GitHub.name() => {
             let mirror = check_source(Source::Mirror).map_err(|e| {
                 anyhow!("Download from GitHub failed ({github:#}); the mirror could not be reached either ({e:#})")
             })?;
