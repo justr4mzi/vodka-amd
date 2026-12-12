@@ -28,10 +28,14 @@ The switches: `LARP_NO_LIVE_QUADS=0|1|<hashes>`, `LARP_VIEW_HEAP=portable|uncapp
 
 ## Installing
 
-1. Install the matching upstream release, **VODKA v0.6.3** (`vodka-win64.zip` or `VODKA-Setup.exe`), from [skuza-oss/vodka](https://github.com/skuza-oss/vodka/releases/tag/v0.6.3), and set it up as its README says.
-2. From this fork's [releases](../../releases), download the AMD build and `SHA256SUMS.txt`, and check the hash with `Get-FileHash -Algorithm SHA256`.
-3. Close VODKA. Replace `vodka.exe` and the `shader-replace` folder of your VODKA folder with the ones from the AMD build. Keep a copy of the originals.
-4. Start VODKA as usual. Keep your saves and settings; the shader cache rebuilds once.
+No need to install upstream VODKA first: the release is the whole thing.
+
+1. From this fork's [latest release](../../releases/latest), download `vodka-win64.zip` and `SHA256SUMS.txt`, and check the hash with `Get-FileHash -Algorithm SHA256 .\vodka-win64.zip`.
+2. Extract the zip to a writable folder outside your game folder.
+3. Run `vodka-launcher.exe`, choose your game folder and install the runtimes it asks for under **Runtimes**, as for upstream VODKA (see the upstream README below).
+4. Play. The first launch compiles every pipeline (10 to 25 minutes); later launches start in about a minute.
+
+The launcher's updater takes updates **from this fork only**, never from upstream, whose `vodka.exe` is NVIDIA-only. If you already use upstream VODKA, you can also extract this zip over it: your saves and settings stay.
 
 ## Testing on AMD
 
