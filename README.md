@@ -1,4 +1,52 @@
-# VODKA
+# VODKA AMD
+
+**An experimental build of [VODKA](https://github.com/skuza-oss/vodka) for AMD Radeon cards.** VODKA itself is NVIDIA-only; this fork carries the changes that let it run on AMD, so they can be tested here and sent back upstream.
+
+> **Experimental.** Tested on one card so far: an **RX 6700 XT** (RDNA 2), driver 32.0.21045.29003, Windows 11. If you have an AMD card, your test reports are what this fork needs: see [Testing on AMD](#testing-on-amd).
+
+## What this fork changes
+
+Every change applies **only on AMD adapters** (`VendorId 0x1002`). On NVIDIA this build behaves as upstream VODKA, with the same shader cache keys.
+
+| Change | Fixes | Upstream |
+| --- | --- | --- |
+| `LARP_NO_LIVE_QUADS` (from LarpCity) | the device removal on the first frame of the world (`0x887A0006`, a page fault in no allocation), reported since v0.4.6 | [skuza-oss/vodka#527](https://github.com/skuza-oss/vodka/pull/527) |
+| 1,000,000-view descriptor heap on AMD | the radix sort replacement (`b1317a69b11072be`) removing the device | #527 |
+| LarpCity AMD translation workarounds (heap first lane, RDNA 2 `NonUniformResourceIndex` rule, buffer-only `getDimensions` handles) | `amdxc64` miscompiles and crashes | #527 |
+| AMD compiler guard | `0xC0000005` in `amdxc64.dll` while pipelines compile ([skuza-oss/vodka#735](https://github.com/skuza-oss/vodka/issues/735)): the pipeline is skipped instead of the game closing | PR to come |
+| 32-lane retry of programs 64-lane waves refuse (from LarpCity) | 2 compute programs dropped on AMD (missing inventory and menus, 14 draws a frame) | not yet sent |
+
+The switches: `LARP_NO_LIVE_QUADS=0|1|<hashes>`, `LARP_VIEW_HEAP=portable|uncapped`, `LARP_HEAP_FIRST_LANE=0|1`, `LARP_COMPILER_GUARD=0`.
+
+## Known problems on AMD
+
+- **Stair-stepped squares in the lighting**, along coasts and on water (tiled sun shadows). The two shadow programs are translated in their 32-lane form, which still needs the fixes of larpcity/larp #432 / #2586. Not fixed yet.
+- **An intermittent GPU hang on entering the world**, seen once in three runs of this build on the RX 6700 XT: the device stops in a compute dispatch (`e10bafd88a7467ad`) right after the first world frame, with no page fault. The two other runs held for minutes. If you hit it, please report it with the log.
+- The first launch compiles every pipeline (10 to 25 minutes). Later launches start in about a minute.
+- `LARP_UPSCALER_SCALE` takes a number from `0.33` to `1.0` (`1.0` = native), not a name such as `ultra quality`. A value it does not take is ignored, and Series S then renders at 960x544.
+- XeSS frame generation is limited to 2x on AMD by Intel's library.
+
+## Installing
+
+1. Install the matching upstream release, **VODKA v0.6.3** (`vodka-win64.zip` or `VODKA-Setup.exe`), from [skuza-oss/vodka](https://github.com/skuza-oss/vodka/releases/tag/v0.6.3), and set it up as its README says.
+2. From this fork's [releases](../../releases), download the AMD build and `SHA256SUMS.txt`, and check the hash with `Get-FileHash -Algorithm SHA256`.
+3. Close VODKA. Replace `vodka.exe` and the `shader-replace` folder of your VODKA folder with the ones from the AMD build. Keep a copy of the originals.
+4. Start VODKA as usual. Keep your saves and settings; the shader cache rebuilds once.
+
+## Testing on AMD
+
+Open an issue with the **AMD test report** template. The most useful reports say:
+
+- the card, the driver version, Windows version, Series S or X, resolution and render scale;
+- how far it got: menu, loading, cutscene, free roam, and for how long;
+- crashes: the launcher log (`launcher.log`) or `stderr` log. Lines with `host GPU failure`, `page fault at`, `887A0006`, `AMD compiler fault caught` or `does not translate` matter most;
+- graphics problems: a screenshot, where it was, and whether LarpCity's AMD build shows the same spot correctly.
+
+Every card generation helps: RDNA 1 (RX 5000), RDNA 2 (RX 6000), RDNA 3 (RX 7000), RDNA 4 (RX 9000).
+
+---
+
+# VODKA (upstream README)
 
 **[💬 Join VODKA on Fluxer](https://fluxer.gg/KWtkSeP9)** · **[☕ Support on Ko-fi](https://ko-fi.com/skuza)**
 

@@ -1,0 +1,67 @@
+name: AMD test report
+description: How VODKA AMD ran on your AMD card, whether it worked or not.
+title: "[AMD] <card>: <worked / crash / graphics problem>"
+labels: ["amd-test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. Reports that worked are as useful as crashes. Please do not attach game files or saves.
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card
+      placeholder: "AMD Radeon RX 6700 XT 12 GB"
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: AMD driver version
+      description: "Adrenalin version and the driver version shown in Device Manager, e.g. 26.7.1 / 32.0.21045.1000"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: VODKA AMD build
+      description: The release you installed, or the build line at the top of the log (`VODKA-BUILD-ID:...`).
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Settings
+      placeholder: "Windows 11, Series S, 1920x1080 windowed, render scale 0.77, FSR, XeSS FG 2x"
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did it get?
+      options:
+        - Did not start
+        - Crashed while compiling shaders
+        - Crashed at the menu or loading
+        - Crashed on entering the world
+        - Crashed later in the world
+        - Ran, with graphics problems
+        - Ran without problems
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: How long did you play?
+      placeholder: "about 40 minutes in free roam"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: For graphics problems, add screenshots and say where in the game they were.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Attach `launcher.log` (or the `stderr` log) or link a gist. Lines with `host GPU failure`, `page fault at`, `887A0006`, `AMD compiler fault caught` or `does not translate` matter most.
+      render: text
